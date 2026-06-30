@@ -1,0 +1,536 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Play, Settings, BookOpen, ListChecks, Target, Shuffle } from 'lucide-react';
+
+// 完整 100 題題庫 (包含中文翻譯)
+const allQuestions = [
+  { id: 1, q: "Lisa is a very ________ girl.", zh: "(莉莎是個很漂亮的女孩。)", opts: { A: "beautify", B: "beautifully", C: "beautiful", D: "beauty" }, ans: "C" },
+  { id: 2, q: "I am not the tallest in my family. My ________ very tall.", zh: "(我不是家裡面最高的。我的家人都很高。)", opts: { A: "families are all", B: "family is all", C: "all family are", D: "family are all" }, ans: "D" },
+  { id: 3, q: "Please make the most of your time. Wasting ________ is wasting life.", zh: "(請善用你的時間。浪費時間就是浪費生命。)", opts: { A: "time", B: "the time", C: "a time", D: "that time" }, ans: "A" },
+  { id: 4, q: "Alice: How is your cousin, Joseph?\nBetty: ________ is fine. Thank you.", zh: "(艾莉絲：你的表弟約瑟夫好嗎？\n貝蒂：他很好，謝謝妳。)", opts: { A: "Joseph", B: "He", C: "She", D: "My cousin" }, ans: "B" },
+  { id: 5, q: "The food of the restaurant tastes ________.", zh: "(這家餐廳的餐點嚐起來很棒。)", opts: { A: "good", B: "wonderfully", C: "well", D: "terribly" }, ans: "A" },
+  { id: 6, q: "I like to ________ music in my free time.", zh: "(我喜歡在空閒時聽音樂。)", opts: { A: "listen", B: "hear", C: "listen to", D: "hear of" }, ans: "C" },
+  { id: 7, q: "________ I didn't pass the test, my mom doesn't let me go out.", zh: "(因為我考試不及格，所以我媽媽不讓我出門。)", opts: { A: "Although", B: "Until", C: "If", D: "Because" }, ans: "D" },
+  { id: 8, q: "The old lady ________ is standing over there is my grandmother.", zh: "(站在那裡的老婦人是我的祖母。)", opts: { A: "whom", B: "which", C: "whose", D: "who" }, ans: "D" },
+  { id: 9, q: "The fact ________ you made the mistake is true.", zh: "(你犯了錯的這件事實是真的。)", opts: { A: "how", B: "that", C: "where", D: "when" }, ans: "B" },
+  { id: 10, q: "These books belong to you, while ________ are mine.", zh: "(這些書屬於你的，而那些是我的。)", opts: { A: "this", B: "that", C: "those", D: "which" }, ans: "C" },
+  { id: 11, q: "Laura is the girl ________ I have worked for three years. She is my best friend among my colleagues.", zh: "(蘿拉是我共事三年的女孩。她是我同事裡最好的朋友。)", opts: { A: "who", B: "whom", C: "for whom", D: "with whom" }, ans: "D" },
+  { id: 12, q: "People ________ English is very good can find jobs more easily.", zh: "(英文很好的人可以更容易找到工作。)", opts: { A: "who", B: "whose", C: "that", D: "of which" }, ans: "B" },
+  { id: 13, q: "Ruth was so shocked to hear that bad news. She didn't know ________ to do to help her friend.", zh: "(露絲聽到那壞消息很驚訝。她不知道怎麼做才能幫助她的朋友。)", opts: { A: "that", B: "what", C: "when", D: "how" }, ans: "B" },
+  { id: 14, q: "They will arrive here on Friday, ________ my brother is leaving for New York.", zh: "(他們會在星期五抵達這裡，那時我哥哥正前往紐約。)", opts: { A: "where", B: "which", C: "when", D: "how" }, ans: "C" },
+  { id: 15, q: "You'd better explain the reason ________ you are late for work again to the manager yourself.", zh: "(你最好自己跟經理解釋為什麼你上班又遲到。)", opts: { A: "where", B: "why", C: "when", D: "how" }, ans: "B" },
+  { id: 16, q: "________ you go to John's party tomorrow, I will go with you.", zh: "(如果你明天去約翰的派對，我就會跟你去。)", opts: { A: "Although", B: "How", C: "If", D: "So" }, ans: "C" },
+  { id: 17, q: "My father gave ________.", zh: "(我爸爸給我一個禮物。)", opts: { A: "me to a gift", B: "a gift me", C: "me a gift", D: "a gift of me" }, ans: "C" },
+  { id: 18, q: "Tracy was reading a novel when we ________ her.", zh: "(當我們看到崔西的時候，她正在看小說。)", opts: { A: "saw", B: "looked", C: "thought", D: "laughed" }, ans: "A" },
+  { id: 19, q: "He ________ me that you had won the lottery.", zh: "(他告訴我你中了樂透。)", opts: { A: "talked", B: "said", C: "spoke", D: "told" }, ans: "D" },
+  { id: 20, q: "Applicant: When can I know the result?\nOffice: We'll ________ as soon as possible.", zh: "(應徵者：我什麼時候可以知道結果？\n雇方：我們會盡快通知你消息。)", opts: { A: "inform you of the news", B: "inform you the news", C: "inform the news of you", D: "inform the news to you" }, ans: "A" },
+  { id: 21, q: "My brother is a history teacher. He ________ at a senior high school.", zh: "(我哥哥是歷史老師。他在高中教書。)", opts: { A: "taught", B: "has taught", C: "will teach", D: "teaches" }, ans: "D" },
+  { id: 22, q: "Dad: Where is Mom, Ken?\nKen: She ________ in the kitchen.", zh: "(爸爸：肯，媽媽在哪裡？\n肯：她在廚房煮飯。)", opts: { A: "cooks", B: "is cooking", C: "has cooked", D: "will cook" }, ans: "B" },
+  { id: 23, q: "My uncle and his family ________ to the United States in 1978.", zh: "(我叔叔和他家人在1978年搬到美國。)", opts: { A: "was going to move", B: "moved", C: "would move", D: "had moved" }, ans: "B" },
+  { id: 24, q: "When the telephone rang, I ________ a bath. Mom answered the phone and took a message for me.", zh: "(當電話響的時候，我正在洗澡。媽媽接聽電話並為我傳口信。)", opts: { A: "took", B: "was taking", C: "would take", D: "had taken" }, ans: "B" },
+  { id: 25, q: "I don't know why I still can't speak English well. I ________ English for more than three years.", zh: "(我不知道為什麼我英語還說得不好。我已經學超過三年了。)", opts: { A: "study", B: "am studying", C: "studied", D: "have studied" }, ans: "D" },
+  { id: 26, q: "By the end of this month, I ________ twenty books in a year.", zh: "(在這個月底前，我將在一年內看完二十本書。)", opts: { A: "will be reading", B: "will have finished reading", C: "will have finished to read", D: "will be finished reading" }, ans: "B" },
+  { id: 27, q: "How many countries ________?", zh: "(你曾經去過多少個國家？)", opts: { A: "did you ever go", B: "had you ever gone", C: "have you gone to", D: "have you ever been to" }, ans: "D" },
+  { id: 28, q: "She ________ some last-minute shopping before she went to the airport.", zh: "(在去機場之前，她做了行前最後一分鐘的採購。)", opts: { A: "have done", B: "would do", C: "had done", D: "could have been doing" }, ans: "C" },
+  { id: 29, q: "I ________ that he ________ come.", zh: "(我沒有料到他會來。)", opts: { A: "didn't know; could", B: "don't know; should", C: "didn't expect; would", D: "didn't think; might" }, ans: "C" },
+  { id: 30, q: "Peggy: Do you have any message from Martha?\nTracy: No. I ________ anything from her since she left.", zh: "(佩吉：你有瑪莎的消息嗎？\n崔西：沒有，自從她離開後，我都沒收到她的音訊。)", opts: { A: "don't know", B: "haven't been knowing", C: "haven't heard", D: "haven't been hearing" }, ans: "C" },
+  { id: 31, q: "I ________ the money to you as soon as I get my salary.", zh: "(我一領到薪水，就會把錢還給你。)", opts: { A: "am returning", B: "would return", C: "will be returning", D: "will return" }, ans: "D" },
+  { id: 32, q: "Zoe ________ her grandmother once a week. She loves her grandma very much.", zh: "(柔依一星期拜訪她祖母一次。她非常喜愛她的祖母。)", opts: { A: "will visit", B: "visits", C: "is visiting", D: "visited" }, ans: "B" },
+  { id: 33, q: "I don't have much time now for traveling around the world. However, I ________ by the year 2015. Can you wait until then?", zh: "(我現在沒有很多時間可以環遊世界。不過我到2015年會退休。你可以等到那時嗎？)", opts: { A: "will be having retired", B: "will be retired", C: "am going to retire", D: "will have retired" }, ans: "D" },
+  { id: 34, q: "I usually ________ my teeth before I go to bed.", zh: "(我通常睡覺前會刷牙。)", opts: { A: "brush", B: "am brushing", C: "brushed", D: "will brush" }, ans: "A" },
+  { id: 35, q: "As soon as Rita finished talking on the phone, she ________ the room.", zh: "(麗塔一講完電話，就離開房間了。)", opts: { A: "left", B: "would leave", C: "was leaving", D: "had left" }, ans: "A" },
+  { id: 36, q: "Marvin didn't expect that Sharon would be so angry. He regretted that he ________ such rude words to her.", zh: "(馬文沒料到莎朗會這麼生氣。他後悔對她說了粗魯的話。)", opts: { A: "says", B: "has said", C: "said", D: "had said" }, ans: "D" },
+  { id: 37, q: "I ________ TV when he came home.", zh: "(當他回到家時，我正在看電視。)", opts: { A: "have watched", B: "am watching", C: "watched", D: "was watching" }, ans: "D" },
+  { id: 38, q: "I ________ at this time tomorrow morning.", zh: "(明天早上的此時我將會正在慢跑。)", opts: { A: "will jog", B: "jog", C: "will jogging", D: "will be jogging" }, ans: "D" },
+  { id: 39, q: "When I arrived at the airport, the plane ________.", zh: "(當我到機場的時候，飛機已經起飛了。)", opts: { A: "has taken off", B: "took off", C: "had taken off", D: "had been taken off" }, ans: "C" },
+  { id: 40, q: "By next June, we ________ the project.", zh: "(到明年六月時，我們將已完成計畫。)", opts: { A: "will finish", B: "will have finished", C: "will be finishing", D: "will be finished" }, ans: "B" },
+  { id: 41, q: "________ careful! The chair ________.", zh: "(請小心！這椅子壞了。)", opts: { A: "Please; is breaking", B: "Be; is broken", C: "Be; has broken", D: "Be; has been breaking" }, ans: "B" },
+  { id: 42, q: "Everybody believes his words. Therefore, he ________ to be honest.", zh: "(大家相信他說的話。因此，他被認為是誠實的。)", opts: { A: "believes", B: "has believed", C: "is believing", D: "is believed" }, ans: "D" },
+  { id: 43, q: "The workers have worked on that house for two years. When will the house ________ anyway?", zh: "(工人已經做了兩年了，這房子何時將會完成？)", opts: { A: "finish", B: "be finished", C: "be finishing", D: "have finishing" }, ans: "B" },
+  { id: 44, q: "Sophia is a famous writer. There are at least ten books which ________ by her up to this year.", zh: "(蘇菲亞是個有名的作家。直至今年，至少有十本她寫的書。)", opts: { A: "have written", B: "are writing", C: "have been writing", D: "have been written" }, ans: "D" },
+  { id: 45, q: "John: When will we have the final exam?\nStella: It ________ in mid June.", zh: "(約翰：我們何時考期末考？\n史黛拉：它將在六月中舉行。)", opts: { A: "will be held", B: "will be holding", C: "will hold", D: "will be taken place" }, ans: "A" },
+  { id: 46, q: "Look at your messy desk! It's ________ books and magazines! How can you find any room to do your homework?", zh: "(看看這亂七八糟的桌子！都佈滿了書和雜誌！你怎麼找得到空間做你的作業？)", opts: { A: "covering", B: "covered with", C: "covering of", D: "covered by" }, ans: "B" },
+  { id: 47, q: "A terrible big fire ________ in the eastern part of the city last month.", zh: "(上個月，這個城市的東部爆發了一場可怕的火災。)", opts: { A: "broke out", B: "was broken out", C: "had been broken out", D: "had broken out" }, ans: "A" },
+  { id: 48, q: "When you return to Taiwan next time, hopefully, the traffic ________ by then.", zh: "(希望下次你回來台灣時，交通已經改善許多。)", opts: { A: "will improve a lot", B: "improves very much", C: "will be much improved", D: "will be improving quite a lot" }, ans: "C" },
+  { id: 49, q: "Something is wrong with my car. Could you send it to the garage and have it ________ for me?", zh: "(我的車子出了問題。你可以幫我送去修車廠修理嗎？)", opts: { A: "to repair", B: "repairing", C: "repaired", D: "to be repaired" }, ans: "C" },
+  { id: 50, q: "Peggy: May I use your bathroom, Cathy?\nCathy: Sure. But, do you mind waiting for one more second? It's ________ right now.", zh: "(佩吉：我可以用你的浴室嗎，凱西？\n凱西：當然，不過你介意再等一下嗎？有人正在使用。)", opts: { A: "using by others", B: "being used", C: "having used", D: "had used" }, ans: "B" },
+  { id: 51, q: "Mary ________ the coffee shop by a friend of mine.", zh: "(瑪麗被我的一位朋友看見走進咖啡廳。)", opts: { A: "is seen enter", B: "has been seen to enter", C: "had been seen enter", D: "was seen to enter" }, ans: "D" },
+  { id: 52, q: "I didn't enjoy having dinner with those guests at all. I was ________ so.", zh: "(我一點都不喜歡跟那些客人吃飯。我是被迫這麼做的。)", opts: { A: "made to do", B: "making doing", C: "making done", D: "made doing" }, ans: "A" },
+  { id: 53, q: "Mom: Don't move the stove, Jenny. I mean, ________.", zh: "(媽媽：珍妮，不要移動火爐。我是說，別讓火爐被移動了。)", opts: { A: "do not let the stove move", B: "don't let the stove be moving", C: "let the stove not be moved", D: "don't be moving the stove" }, ans: "C" },
+  { id: 54, q: "English ________ all over the world.", zh: "(全世界都在說英文。)", opts: { A: "speaks", B: "is speaking", C: "is spoken", D: "is being spoken" }, ans: "C" },
+  { id: 55, q: "When they told me that they ________, I ________.", zh: "(當他們告訴我他們已離婚時，我非常驚訝。)", opts: { A: "divorced; extremely surprised", B: "had been divorcing; was extremely surprising", C: "had divorced; had extremely surprised", D: "had been divorced; was extremely surprised" }, ans: "D" },
+  { id: 56, q: "There are always so many traffic accidents every day. Most traffic accidents ________ because of drunk driving and speeding.", zh: "(每天總有很多車禍。大部分的車禍都是因為酒駕和超速。)", opts: { A: "happen", B: "are happened", C: "have happened", D: "are happening" }, ans: "A" },
+  { id: 57, q: "Nicole ________ her husband's explanation at all. She was somewhat upset.", zh: "(妮可完全不滿意她先生的解釋。她有些生氣。)", opts: { A: "didn't satisfy about", B: "wasn't satisfying to", C: "wasn't satisfied with", D: "hadn't satisfied in" }, ans: "C" },
+  { id: 58, q: "選出正確的句子", zh: "(選出正確的句子)", opts: { A: "Has the table clean?", B: "Is the table cleaned?", C: "Is the table cleaning?", D: "Has the table cleaned?" }, ans: "B" },
+  { id: 59, q: "I ________ learning English.", zh: "(我對英文有興趣。)", opts: { A: "interest in", B: "am interesting", C: "interested in", D: "am interested in" }, ans: "D" },
+  { id: 60, q: "To see the movie ________ me four hours.", zh: "(看這部電影花了我四小時。)", opts: { A: "was taken", B: "is cost", C: "took", D: "cost" }, ans: "C" },
+  { id: 61, q: "We all agree that ________ are men's best friends.", zh: "(我們都同意狗是人類最好的朋友。)", opts: { A: "a dog", B: "dog", C: "dogs", D: "the dog" }, ans: "C" },
+  { id: 62, q: "I am not the tallest in my family. My ________ very tall.", zh: "(我不是家裡面最高的。我的家人都很高。)", opts: { A: "families are all", B: "family is all", C: "all family are", D: "family are all" }, ans: "D" },
+  { id: 63, q: "Please make the most of your time. Wasting time ________ wasting life.", zh: "(請善用你的時間。浪費時間就是浪費生命。)", opts: { A: "were", B: "was", C: "are", D: "is" }, ans: "D" },
+  { id: 64, q: "The number of the students ________ increasing.", zh: "(學生的數量正在增加。)", opts: { A: "is", B: "are", C: "has", D: "have" }, ans: "A" },
+  { id: 65, q: "Don't sit on that chair. ________ are broken.", zh: "(不要坐那張椅子。椅子的腳壞掉了。)", opts: { A: "The chair's leg", B: "The chairs' leg", C: "The legs of the chair", D: "The leg of the chairs" }, ans: "C" },
+  { id: 66, q: "________ made from white grapes. It tastes great.", zh: "(這酒是用白葡萄製成的。嚐起來很棒。)", opts: { A: "This wine is", B: "These wines are", C: "These wine are", D: "This wine are" }, ans: "A" },
+  { id: 67, q: "Thanks to the two ________ from my uncle, I escaped the trouble.", zh: "(幸虧我叔叔的兩則忠告，讓我免於麻煩。)", opts: { A: "advices", B: "pieces of advices", C: "advice", D: "pieces of advice" }, ans: "D" },
+  { id: 68, q: "Because of the flu, ________ students were absent from school yesterday.", zh: "(因為流感的關係，數百位學生昨天沒有到校。)", opts: { A: "hundreds of", B: "hundreds", C: "ten hundreds of", D: "two hundreds" }, ans: "A" },
+  { id: 69, q: "The twin sisters are very clever. ________ are my good friends.", zh: "(這對雙胞胎姐妹非常聰明。她們都是我的好朋友。)", opts: { A: "Both of them", B: "Both them", C: "All of them", D: "They all" }, ans: "A" },
+  { id: 70, q: "George Brown is ________. He paints well and also writes great novels.", zh: "(喬治布朗是一位畫家兼作家。他畫得很棒而且很會寫小說。)", opts: { A: "painter and writer", B: "a painter and writer", C: "a painter and a writer", D: "writer and novelist" }, ans: "B" },
+  { id: 71, q: "I know Wendy very well. She is ________.", zh: "(我很了解Wendy。她是我其中一位親密好友。)", opts: { A: "a close friend of mine", B: "my a close friend", C: "one of my close friend", D: "a mine close friend" }, ans: "A" },
+  { id: 72, q: "Look! There are beautiful ________ on the ground.", zh: "(看！地上有好多落葉。)", opts: { A: "fallen leaf", B: "a fallen leaf", C: "fallen leaves", D: "fallen leafs" }, ans: "C" },
+  { id: 73, q: "This is an international village. ________, such as French, Japanese, German and Chinese, live in this village.", zh: "(這是一個國際村。有很多民族如法國人、日本人、德國人和中國人都住在這個村莊。)", opts: { A: "Many people", B: "Many peoples", C: "A lot people", D: "Lots people" }, ans: "B" },
+  { id: 74, q: "I don't think it's appropriate to have such a game. ________ is too long and tiring for ten-year-old kids.", zh: "(我覺得舉辦這場比賽並不適合。一場兩英里的競賽對十歲小孩來說太長也太累了。)", opts: { A: "A two-mile race", B: "Two-mile's-race", C: "Two mile race", D: "Two miles race" }, ans: "A" },
+  { id: 75, q: "Jackson as well as his two sisters ________ good at English.", zh: "(傑克森和他的兩個姐姐都很擅長英文。)", opts: { A: "do", B: "does", C: "is", D: "are" }, ans: "C" },
+  { id: 76, q: "What he just said ________ not true. You have to believe me.", zh: "(他剛剛說的都不是真的。你必須相信我。)", opts: { A: "was", B: "were", C: "is", D: "are" }, ans: "A" },
+  { id: 77, q: "There ________ in this house. Each of you could have your own room.", zh: "(這房子有足夠的房間。你們每一個人都可以擁有自己的房間。)", opts: { A: "are enough rooms", B: "are enough room", C: "is a lot of rooms", D: "are much room" }, ans: "A" },
+  { id: 78, q: "When I was in the market place last Sunday morning, ________ was doing their shopping.", zh: "(上星期天早上我在市場的時候，很多婦人都在購物。)", opts: { A: "many a woman", B: "many woman", C: "many a women", D: "quite a woman" }, ans: "A" },
+  { id: 79, q: "Neither Jason nor I ________ going to move out.", zh: "(傑森和我都不搬出去。)", opts: { A: "is", B: "am", C: "are", D: "were" }, ans: "B" },
+  { id: 80, q: "A number of girls ________ in the playground.", zh: "(一些女孩在操場玩耍。)", opts: { A: "is playing", B: "are played", C: "is played", D: "are playing" }, ans: "D" },
+  { id: 81, q: "May I take a look at that picture again? I want ________ it more carefully.", zh: "(我可以再看一次那張照片嗎？我想看得更仔細一些。)", opts: { A: "see", B: "to see", C: "seeing", D: "seen" }, ans: "B" },
+  { id: 82, q: "Adam: Do you want to stay here watching TV while I go out for some exercise?\nBetty: Well, I hope ________ out with you.", zh: "(亞當：我出去運動的時候，你想待在這裡看電視嗎？\n貝蒂：嗯，我希望可以跟你出去。)", opts: { A: "go", B: "going", C: "to go", D: "gone" }, ans: "C" },
+  { id: 83, q: "It's very important ________ on time, especially in the business world.", zh: "(守時是很重要的，尤其是在商場。)", opts: { A: "you are", B: "to be", C: "be", D: "to have been" }, ans: "B" },
+  { id: 84, q: "He made it a rule ________ exercise every morning, for the purpose ________ his own health.", zh: "(為了改善他的健康，他習慣每天早上運動。)", opts: { A: "to take; of improving", B: "taking; improving", C: "to take; improving", D: "taking; to improve" }, ans: "A" },
+  { id: 85, q: "Jean was so shy that anyone had hardly heard her sing. However, she was once heard ________ a beautiful love song by some of my friends. She had a sweet voice.", zh: "(珍很害羞以致於幾乎沒人聽過她唱歌。然而，有一次她被我的一些朋友聽到唱了一首美妙的情歌。她的歌聲甜美。)", opts: { A: "to sing", B: "sing", C: "singing", D: "sung" }, ans: "A" },
+  { id: 86, q: "You shouldn't ask him to solve such a difficult problem. He is too young ________ it.", zh: "(你不應該叫他解決這麼難的問題。他年紀太輕沒辦法解決。)", opts: { A: "answer", B: "answering", C: "to answer", D: "to have to answer" }, ans: "C" },
+  { id: 87, q: "We didn't know how to do the research, so we had to wait for our teacher's direction. She would tell us ________ as the first step.", zh: "(我們不知道如何做研究，所以我們必須等老師的指示。她會告訴我們第一步從哪開始。)", opts: { A: "where to start", B: "start from where", C: "to start what", D: "how is starting" }, ans: "A" },
+  { id: 88, q: "The mother warned the child ________ the hot pot. However, the naughty boy didn't listen to his mother, and got burned as a result.", zh: "(媽媽警告小孩不要碰熱茶壺。但是調皮的男孩不聽他媽媽的話，因此燙傷了。)", opts: { A: "to touch", B: "to not touch", C: "don't touch", D: "not to touch" }, ans: "D" },
+  { id: 89, q: "Music is so important to me. I enjoy ________ to classical music while I'm working.", zh: "(音樂對我很重要。我喜歡在工作的時候聽古典樂。)", opts: { A: "to listen", B: "listening", C: "listen", D: "listened" }, ans: "B" },
+  { id: 90, q: "I promise I will quit ________ by the end of this month.", zh: "(我保證我會月底前戒菸。)", opts: { A: "smoke", B: "to smoke", C: "smoking", D: "to smoking" }, ans: "C" },
+  { id: 91, q: "Camilla: When can we meet again?\nBarbara: I guess I will return to Taiwan again before May.\nCamilla: Great. I'll be looking forward ________ you then.", zh: "(卡蜜拉：我們什麼時候可以見面？\n芭芭拉：我想我在五月之前會再回來台灣。\n卡蜜拉：很好。我期待到時與你見面。)", opts: { A: "see", B: "to see", C: "to seeing", D: "seeing" }, ans: "C" },
+  { id: 92, q: "When dinner was ready, my brother Jack was playing clay with Tom. Mother called Jack to stop ________ his hands.", zh: "(當晚餐準備好的時候，我弟弟傑克還在玩黏土。媽媽叫傑克停下來去洗手。)", opts: { A: "washing", B: "to wash", C: "wash", D: "having washed" }, ans: "B" },
+  { id: 93, q: "Grace: When are you leaving, anyway? I've been waiting for you for quite a while.\nDoris: I know. I'm sorry to keep you ________. I'll be ready soon.", zh: "(葛莉絲：你到底什麼時候離開？我一直等你好一段時間了。\n朵莉絲：我知道，我很抱歉讓你等，我很快就好。)", opts: { A: "await", B: "to wait", C: "wait", D: "waiting" }, ans: "D" },
+  { id: 94, q: "My next-door neighbor is an old gentleman. He always speaks softly, trying to avoid ________ any unpleasant noises.", zh: "(我隔壁的鄰居是一位年紀大的紳士。他總是溫和地說話，試著避免發出任何令人不悅的噪音。)", opts: { A: "to make", B: "making", C: "to have made", D: "to be made" }, ans: "B" },
+  { id: 95, q: "Bob: Didn't you say that you were going on a diet?\nSteve: You are right, but I can't help ________.", zh: "(鮑伯：你不是說你在節食嗎？\n史帝夫：沒錯，可是我就是忍不住一直吃。)", opts: { A: "always eat", B: "to have it", C: "to eat so much", D: "eating" }, ans: "D" },
+  { id: 96, q: "I remember ________ him that you won't go to the party by telephone last night. Perhaps it was he who forgot.", zh: "(我記得我昨天晚上在電話中有跟他說你不會參加派對。也許是他忘記了。)", opts: { A: "to tell", B: "telling", C: "say to", D: "speak to" }, ans: "B" },
+  { id: 97, q: "I forgot ________ the picture in my wallet last night, so I didn't bring it this morning.", zh: "(我昨天晚上忘記把照片放進我的皮夾了，所以我今天早上沒有帶來。)", opts: { A: "putting", B: "to put", C: "put", D: "to have put" }, ans: "B" },
+  { id: 98, q: "Mandy is busy ________ her report. The report is due today.", zh: "(曼蒂忙著打她的報告。今天是繳交的日子。)", opts: { A: "typing", B: "to type", C: "to write", D: "to be writing" }, ans: "A" },
+  { id: 99, q: "I used ________ mountains when I was younger, but now I am no longer used ________ mountains for exercise.", zh: "(我以前年輕時會爬山，但是我現在不再以爬山當作運動了。)", opts: { A: "to climb; to climb", B: "to climb; to climbing", C: "climbing; climbing", D: "climbing; to climb" }, ans: "B" },
+  { id: 100, q: "Mike: Why are you standing here? Do you have any trouble ________ your house?\nShirly: Yes. I forgot ________ my key.", zh: "(麥可：你為什麼站在這裡？你進入你家有困難嗎？\n雪莉：是的，我忘記帶鑰匙了。)", opts: { A: "to enter; to bring", B: "to enter; bringing", C: "entering; to bring", D: "entering; bringing" }, ans: "C" }
+];
+
+export default function App() {
+  const [appState, setAppState] = useState('menu'); // 'menu', 'quiz', 'result', 'review'
+  
+  // ================= 測驗設定狀態 =================
+  const [testMode, setTestMode] = useState('range'); // 'range' 或 'random'
+  
+  // 當前模式為「範圍」的選擇
+  const [selectedRange, setSelectedRange] = useState('1-20');
+  const ranges = ['1-20', '21-40', '41-60', '61-80', '81-100'];
+  
+  // 當前模式為「隨機」的選擇
+  const [questionCount, setQuestionCount] = useState(25);
+  const counts = [10, 25, 50, 100];
+  // ==============================================
+  
+  // 測驗進行狀態
+  const [currentQuestions, setCurrentQuestions] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [isAnswerSubmitted, setIsAnswerSubmitted] = useState(false);
+  
+  // 紀錄
+  const [score, setScore] = useState(0);
+  const [userAnswers, setUserAnswers] = useState([]);
+
+  // 開始測驗
+  const startQuiz = () => {
+    let selectedQ = [];
+    
+    if (testMode === 'range') {
+      // 根據使用者選擇的範圍抓出題目
+      const [start, end] = selectedRange.split('-').map(Number);
+      selectedQ = allQuestions.slice(start - 1, end);
+    } else {
+      // 從全部題目隨機抽選指定題數
+      selectedQ = [...allQuestions].sort(() => Math.random() - 0.5).slice(0, questionCount);
+    }
+    
+    setCurrentQuestions(selectedQ);
+    setCurrentIndex(0);
+    setScore(0);
+    setUserAnswers([]);
+    setSelectedAnswer(null);
+    setIsAnswerSubmitted(false);
+    setAppState('quiz');
+  };
+
+  // 處理選擇答案
+  const handleSelectOption = (optKey) => {
+    if (isAnswerSubmitted) return;
+    setSelectedAnswer(optKey);
+  };
+
+  // 提交答案
+  const handleSubmitAnswer = () => {
+    if (!selectedAnswer) return;
+    
+    const currentQ = currentQuestions[currentIndex];
+    const isCorrect = selectedAnswer === currentQ.ans;
+    
+    if (isCorrect) {
+      setScore(prev => prev + 1);
+    }
+    
+    setUserAnswers(prev => [...prev, {
+      question: currentQ,
+      selected: selectedAnswer,
+      isCorrect: isCorrect
+    }]);
+    
+    setIsAnswerSubmitted(true);
+  };
+
+  // 下一題或看結果
+  const handleNext = () => {
+    if (currentIndex + 1 < currentQuestions.length) {
+      setCurrentIndex(prev => prev + 1);
+      setSelectedAnswer(null);
+      setIsAnswerSubmitted(false);
+    } else {
+      setAppState('result');
+    }
+  };
+
+  // ================= 畫面渲染 =================
+
+  // 1. 選單畫面
+  if (appState === 'menu') {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-slate-800">
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+          <div className="bg-blue-600 p-8 text-center">
+            <BookOpen className="w-16 h-16 text-white mx-auto mb-4" />
+            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">商教英檢四級文法</h1>
+            <p className="text-blue-100">模擬測驗練習系統 (共 100 題附解析)</p>
+          </div>
+          
+          <div className="p-8">
+            <div className="mb-6">
+              <label className="block text-sm font-semibold text-slate-600 mb-4 uppercase tracking-wider flex items-center gap-2">
+                <Settings className="w-4 h-4" /> 測驗模式設定
+              </label>
+
+              {/* 切換模式的按鈕群組 */}
+              <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+                <button
+                  onClick={() => setTestMode('range')}
+                  className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex justify-center items-center gap-2 ${
+                    testMode === 'range' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  <Target className="w-4 h-4" /> 指定範圍
+                </button>
+                <button
+                  onClick={() => setTestMode('random')}
+                  className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex justify-center items-center gap-2 ${
+                    testMode === 'random' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  <Shuffle className="w-4 h-4" /> 綜合隨機
+                </button>
+              </div>
+              
+              {/* 根據模式顯示不同設定 */}
+              {testMode === 'range' ? (
+                <div className="mb-5 animate-in fade-in">
+                  <p className="text-sm text-slate-500 mb-3 font-medium">請選擇要練習的題號範圍：</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {ranges.map(range => (
+                      <button
+                        key={range}
+                        onClick={() => setSelectedRange(range)}
+                        className={`py-2 px-1 rounded-lg border-2 text-sm font-bold transition-all ${
+                          selectedRange === range
+                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                            : 'border-slate-200 text-slate-500 hover:border-blue-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        第 {range} 題
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-5 animate-in fade-in">
+                  <p className="text-sm text-slate-500 mb-3 font-medium">請選擇隨機抽取的題數：</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {counts.map(num => (
+                      <button
+                        key={num}
+                        onClick={() => setQuestionCount(num)}
+                        className={`py-2 px-1 rounded-lg border-2 text-sm font-bold transition-all ${
+                          questionCount === num
+                            ? 'border-blue-600 bg-blue-50 text-blue-700'
+                            : 'border-slate-200 text-slate-500 hover:border-blue-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        {num} 題
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-2 text-center">將從 1-100 題庫中隨機打亂出題</p>
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={startQuiz}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 text-lg mt-8"
+            >
+              <Play className="w-6 h-6 fill-current" />
+              開始測驗
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. 測驗畫面
+  if (appState === 'quiz') {
+    const currentQ = currentQuestions[currentIndex];
+    const progress = ((currentIndex + 1) / currentQuestions.length) * 100;
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 font-sans">
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          
+          {/* Progress Bar & Header */}
+          <div className="bg-white border-b px-6 py-4 flex justify-between items-center shrink-0">
+            <span className="font-semibold text-slate-500">
+              進度 {currentIndex + 1} <span className="text-slate-300">/</span> {currentQuestions.length}
+            </span>
+            <span className="bg-blue-100 text-blue-700 py-1 px-3 rounded-full text-sm font-bold">
+              目前得分: {score}
+            </span>
+          </div>
+          <div className="h-1.5 w-full bg-slate-100 shrink-0">
+            <div 
+              className="h-full bg-blue-500 transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+
+          {/* Question Area */}
+          <div className="p-6 md:p-8 overflow-y-auto flex-grow">
+            <div className="mb-8">
+              <span className="inline-block bg-slate-100 text-slate-500 text-xs font-bold px-2 py-1 rounded mb-3">Q{currentQ.id}</span>
+              <h2 className="text-xl md:text-2xl font-medium text-slate-800 leading-relaxed whitespace-pre-wrap">
+                {currentQ.q}
+              </h2>
+              {/* 新增中文翻譯 */}
+              <p className="text-base text-slate-500 mt-2 font-medium">
+                {currentQ.zh}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {Object.entries(currentQ.opts).map(([key, value]) => {
+                
+                let btnStyle = "border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-700";
+                let icon = null;
+
+                if (isAnswerSubmitted) {
+                  if (key === currentQ.ans) {
+                    btnStyle = "border-green-500 bg-green-50 text-green-700 shadow-sm";
+                    icon = <CheckCircle2 className="w-5 h-5 text-green-600" />;
+                  } else if (key === selectedAnswer) {
+                    btnStyle = "border-red-400 bg-red-50 text-red-700";
+                    icon = <XCircle className="w-5 h-5 text-red-500" />;
+                  } else {
+                    btnStyle = "border-slate-100 opacity-50";
+                  }
+                } else if (selectedAnswer === key) {
+                  btnStyle = "border-blue-500 bg-blue-50 text-blue-700 ring-2 ring-blue-200";
+                }
+
+                return (
+                  <button
+                    key={key}
+                    onClick={() => handleSelectOption(key)}
+                    disabled={isAnswerSubmitted}
+                    className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between group ${btnStyle}`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm
+                        ${isAnswerSubmitted && key === currentQ.ans ? 'bg-green-200 text-green-800' : 
+                          isAnswerSubmitted && key === selectedAnswer ? 'bg-red-200 text-red-800' :
+                          selectedAnswer === key ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-blue-200 group-hover:text-blue-800'}`}>
+                        {key}
+                      </span>
+                      <span className="text-base md:text-lg">{value}</span>
+                    </div>
+                    {icon}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="p-6 border-t bg-slate-50 shrink-0">
+            {!isAnswerSubmitted ? (
+              <button
+                onClick={handleSubmitAnswer}
+                disabled={!selectedAnswer}
+                className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${
+                  selectedAnswer 
+                    ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md' 
+                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                }`}
+              >
+                確定答案
+              </button>
+            ) : (
+              <button
+                onClick={handleNext}
+                className="w-full bg-slate-800 hover:bg-slate-900 text-white py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2 shadow-md"
+              >
+                {currentIndex + 1 === currentQuestions.length ? '查看測驗結果' : '下一題'}
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. 測驗結果畫面
+  if (appState === 'result') {
+    const percentage = Math.round((score / currentQuestions.length) * 100);
+    let message = "繼續加油！";
+    let color = "text-orange-500";
+    if (percentage >= 90) { message = "太棒了！表現優異！"; color = "text-green-500"; }
+    else if (percentage >= 70) { message = "做得好！基礎很穩固！"; color = "text-blue-500"; }
+    else if (percentage >= 60) { message = "及格了，但還有進步空間！"; color = "text-yellow-500"; }
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans">
+        <div className="bg-white p-8 md:p-12 rounded-3xl shadow-xl w-full max-w-lg text-center">
+          <h2 className="text-2xl font-bold text-slate-800 mb-6">測驗完成</h2>
+          
+          <div className="relative w-48 h-48 mx-auto mb-6">
+            <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+              <path
+                className="text-slate-100"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+              />
+              <path
+                className={color}
+                strokeDasharray={`${percentage}, 100`}
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center flex-col">
+              <span className="text-4xl font-black text-slate-800">{percentage}%</span>
+              <span className="text-sm text-slate-500 font-medium">{score} / {currentQuestions.length} 題</span>
+            </div>
+          </div>
+          
+          <p className={`text-xl font-bold mb-8 ${color}`}>{message}</p>
+          
+          <div className="space-y-4">
+            <button
+              onClick={() => setAppState('review')}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+            >
+              <ListChecks className="w-5 h-5" />
+              查看錯題與解析
+            </button>
+            <button
+              onClick={() => setAppState('menu')}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2 shadow-md"
+            >
+              <RotateCcw className="w-5 h-5" />
+              回到首頁重新測驗
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 4. 錯題檢討畫面
+  if (appState === 'review') {
+    return (
+      <div className="min-h-screen bg-slate-50 p-4 sm:p-8 font-sans text-slate-800">
+        <div className="max-w-3xl mx-auto">
+          
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-800">測驗檢討</h2>
+              <p className="text-slate-500">共 {currentQuestions.length} 題，答對 {score} 題</p>
+            </div>
+            <button
+              onClick={() => setAppState('menu')}
+              className="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 py-2 px-4 rounded-lg font-medium transition-colors"
+            >
+              返回首頁
+            </button>
+          </div>
+
+          <div className="space-y-6">
+            {userAnswers.map((item, idx) => {
+              const q = item.question;
+              return (
+                <div key={idx} className={`p-6 rounded-2xl bg-white border-l-4 shadow-sm ${item.isCorrect ? 'border-green-500' : 'border-red-500'}`}>
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <div>
+                      <span className="text-sm font-bold text-slate-400 mb-1 block">Q{q.id}</span>
+                      <h3 className="text-lg font-medium whitespace-pre-wrap">{q.q}</h3>
+                      {/* 檢討時也顯示中文 */}
+                      <p className="text-slate-500 text-sm mt-1">{q.zh}</p>
+                    </div>
+                    {item.isCorrect ? (
+                      <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0 mt-1" />
+                    ) : (
+                      <XCircle className="w-6 h-6 text-red-500 flex-shrink-0 mt-1" />
+                    )}
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-3 mt-4">
+                    {/* 顯示正確答案 */}
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-green-50 border border-green-200 text-green-800">
+                      <span className="w-6 h-6 rounded bg-green-200 flex items-center justify-center font-bold text-xs">
+                        {q.ans}
+                      </span>
+                      <span>{q.opts[q.ans]}</span>
+                      <span className="ml-auto text-xs font-bold text-green-600 bg-green-100 px-2 py-1 rounded">正解</span>
+                    </div>
+
+                    {/* 如果答錯，顯示選擇的錯誤答案 */}
+                    {!item.isCorrect && item.selected && (
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800">
+                        <span className="w-6 h-6 rounded bg-red-200 flex items-center justify-center font-bold text-xs">
+                          {item.selected}
+                        </span>
+                        <span>{q.opts[item.selected]}</span>
+                        <span className="ml-auto text-xs font-bold text-red-600 bg-red-100 px-2 py-1 rounded">你的答案</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <div className="mt-8 text-center">
+            <button
+              onClick={() => setAppState('menu')}
+              className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-8 rounded-xl font-bold transition-colors inline-flex items-center gap-2 shadow-md"
+            >
+              <RotateCcw className="w-5 h-5" />
+              重新開始練習
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
