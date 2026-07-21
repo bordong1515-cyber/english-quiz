@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Play, Settings, BookOpen, ListChecks, Target, Shuffle } from 'lucide-react';
 
-// 完整 100 題題庫 (包含中文翻譯)
+// 完整 80 題題庫 (包含中文翻譯)
 const allQuestions = [
   { id: 1, q: "Lisa is a very ________ girl.", zh: "(莉莎是個很漂亮的女孩。)", opts: { A: "beautify", B: "beautifully", C: "beautiful", D: "beauty" }, ans: "C" },
   { id: 2, q: "I am not the tallest in my family. My ________ very tall.", zh: "(我不是家裡面最高的。我的家人都很高。)", opts: { A: "families are all", B: "family is all", C: "all family are", D: "family are all" }, ans: "D" },
@@ -43,26 +43,6 @@ const allQuestions = [
   { id: 38, q: "I ________ at this time tomorrow morning.", zh: "(明天早上的此時我將會正在慢跑。)", opts: { A: "will jog", B: "jog", C: "will jogging", D: "will be jogging" }, ans: "D" },
   { id: 39, q: "When I arrived at the airport, the plane ________.", zh: "(當我到機場的時候，飛機已經起飛了。)", opts: { A: "has taken off", B: "took off", C: "had taken off", D: "had been taken off" }, ans: "C" },
   { id: 40, q: "By next June, we ________ the project.", zh: "(到明年六月時，我們將已完成計畫。)", opts: { A: "will finish", B: "will have finished", C: "will be finishing", D: "will be finished" }, ans: "B" },
-  { id: 41, q: "________ careful! The chair ________.", zh: "(請小心！這椅子壞了。)", opts: { A: "Please; is breaking", B: "Be; is broken", C: "Be; has broken", D: "Be; has been breaking" }, ans: "B" },
-  { id: 42, q: "Everybody believes his words. Therefore, he ________ to be honest.", zh: "(大家相信他說的話。因此，他被認為是誠實的。)", opts: { A: "believes", B: "has believed", C: "is believing", D: "is believed" }, ans: "D" },
-  { id: 43, q: "The workers have worked on that house for two years. When will the house ________ anyway?", zh: "(工人已經做了兩年了，這房子何時將會完成？)", opts: { A: "finish", B: "be finished", C: "be finishing", D: "have finishing" }, ans: "B" },
-  { id: 44, q: "Sophia is a famous writer. There are at least ten books which ________ by her up to this year.", zh: "(蘇菲亞是個有名的作家。直至今年，至少有十本她寫的書。)", opts: { A: "have written", B: "are writing", C: "have been writing", D: "have been written" }, ans: "D" },
-  { id: 45, q: "John: When will we have the final exam?\nStella: It ________ in mid June.", zh: "(約翰：我們何時考期末考？\n史黛拉：它將在六月中舉行。)", opts: { A: "will be held", B: "will be holding", C: "will hold", D: "will be taken place" }, ans: "A" },
-  { id: 46, q: "Look at your messy desk! It's ________ books and magazines! How can you find any room to do your homework?", zh: "(看看這亂七八糟的桌子！都佈滿了書和雜誌！你怎麼找得到空間做你的作業？)", opts: { A: "covering", B: "covered with", C: "covering of", D: "covered by" }, ans: "B" },
-  { id: 47, q: "A terrible big fire ________ in the eastern part of the city last month.", zh: "(上個月，這個城市的東部爆發了一場可怕的火災。)", opts: { A: "broke out", B: "was broken out", C: "had been broken out", D: "had broken out" }, ans: "A" },
-  { id: 48, q: "When you return to Taiwan next time, hopefully, the traffic ________ by then.", zh: "(希望下次你回來台灣時，交通已經改善許多。)", opts: { A: "will improve a lot", B: "improves very much", C: "will be much improved", D: "will be improving quite a lot" }, ans: "C" },
-  { id: 49, q: "Something is wrong with my car. Could you send it to the garage and have it ________ for me?", zh: "(我的車子出了問題。你可以幫我送去修車廠修理嗎？)", opts: { A: "to repair", B: "repairing", C: "repaired", D: "to be repaired" }, ans: "C" },
-  { id: 50, q: "Peggy: May I use your bathroom, Cathy?\nCathy: Sure. But, do you mind waiting for one more second? It's ________ right now.", zh: "(佩吉：我可以用你的浴室嗎，凱西？\n凱西：當然，不過你介意再等一下嗎？有人正在使用。)", opts: { A: "using by others", B: "being used", C: "having used", D: "had used" }, ans: "B" },
-  { id: 51, q: "Mary ________ the coffee shop by a friend of mine.", zh: "(瑪麗被我的一位朋友看見走進咖啡廳。)", opts: { A: "is seen enter", B: "has been seen to enter", C: "had been seen enter", D: "was seen to enter" }, ans: "D" },
-  { id: 52, q: "I didn't enjoy having dinner with those guests at all. I was ________ so.", zh: "(我一點都不喜歡跟那些客人吃飯。我是被迫這麼做的。)", opts: { A: "made to do", B: "making doing", C: "making done", D: "made doing" }, ans: "A" },
-  { id: 53, q: "Mom: Don't move the stove, Jenny. I mean, ________.", zh: "(媽媽：珍妮，不要移動火爐。我是說，別讓火爐被移動了。)", opts: { A: "do not let the stove move", B: "don't let the stove be moving", C: "let the stove not be moved", D: "don't be moving the stove" }, ans: "C" },
-  { id: 54, q: "English ________ all over the world.", zh: "(全世界都在說英文。)", opts: { A: "speaks", B: "is speaking", C: "is spoken", D: "is being spoken" }, ans: "C" },
-  { id: 55, q: "When they told me that they ________, I ________.", zh: "(當他們告訴我他們已離婚時，我非常驚訝。)", opts: { A: "divorced; extremely surprised", B: "had been divorcing; was extremely surprising", C: "had divorced; had extremely surprised", D: "had been divorced; was extremely surprised" }, ans: "D" },
-  { id: 56, q: "There are always so many traffic accidents every day. Most traffic accidents ________ because of drunk driving and speeding.", zh: "(每天總有很多車禍。大部分的車禍都是因為酒駕和超速。)", opts: { A: "happen", B: "are happened", C: "have happened", D: "are happening" }, ans: "A" },
-  { id: 57, q: "Nicole ________ her husband's explanation at all. She was somewhat upset.", zh: "(妮可完全不滿意她先生的解釋。她有些生氣。)", opts: { A: "didn't satisfy about", B: "wasn't satisfying to", C: "wasn't satisfied with", D: "hadn't satisfied in" }, ans: "C" },
-  { id: 58, q: "選出正確的句子", zh: "(選出正確的句子)", opts: { A: "Has the table clean?", B: "Is the table cleaned?", C: "Is the table cleaning?", D: "Has the table cleaned?" }, ans: "B" },
-  { id: 59, q: "I ________ learning English.", zh: "(我對英文有興趣。)", opts: { A: "interest in", B: "am interesting", C: "interested in", D: "am interested in" }, ans: "D" },
-  { id: 60, q: "To see the movie ________ me four hours.", zh: "(看這部電影花了我四小時。)", opts: { A: "was taken", B: "is cost", C: "took", D: "cost" }, ans: "C" },
   { id: 61, q: "We all agree that ________ are men's best friends.", zh: "(我們都同意狗是人類最好的朋友。)", opts: { A: "a dog", B: "dog", C: "dogs", D: "the dog" }, ans: "C" },
   { id: 62, q: "I am not the tallest in my family. My ________ very tall.", zh: "(我不是家裡面最高的。我的家人都很高。)", opts: { A: "families are all", B: "family is all", C: "all family are", D: "family are all" }, ans: "D" },
   { id: 63, q: "Please make the most of your time. Wasting time ________ wasting life.", zh: "(請善用你的時間。浪費時間就是浪費生命。)", opts: { A: "were", B: "was", C: "are", D: "is" }, ans: "D" },
@@ -113,7 +93,7 @@ export default function App() {
   
   // 當前模式為「範圍」的選擇
   const [selectedRange, setSelectedRange] = useState('1-20');
-  const ranges = ['1-20', '21-40', '41-60', '61-80', '81-100'];
+  const ranges = ['1-20', '21-40', '61-80', '81-100'];
   
   // 當前模式為「隨機」的選擇
   const [questionCount, setQuestionCount] = useState(25);
@@ -199,7 +179,7 @@ export default function App() {
           <div className="bg-blue-600 p-8 text-center">
             <BookOpen className="w-16 h-16 text-white mx-auto mb-4" />
             <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">商教英檢四級文法</h1>
-            <p className="text-blue-100">模擬測驗練習系統 (共 100 題附解析)</p>
+            <p className="text-blue-80">模擬測驗練習系統 (共 80 題附解析)</p>
           </div>
           
           <div className="p-8">
@@ -209,7 +189,7 @@ export default function App() {
               </label>
 
               {/* 切換模式的按鈕群組 */}
-              <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+              <div className="flex bg-slate-80 p-1 rounded-xl mb-6">
                 <button
                   onClick={() => setTestMode('range')}
                   className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex justify-center items-center gap-2 ${
